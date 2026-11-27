@@ -58,11 +58,12 @@ runtime {
     jpackage {
         installerName = 'NightLauncher'
         installerType = project.findProperty('installerType') ?: 'msi'
-        icon = 'src/main/deploy/nightlauncher.ico'
+        imageOptions = ['--icon', 'src/main/deploy/nightlauncher.ico']
         installerOptions = [
                 '--description', 'Minecraft launcher dark, minimal e veloce',
                 '--vendor', 'Night',
                 '--app-version', project.version.toString(),
+                '--icon', 'src/main/deploy/nightlauncher.ico',
                 '--win-dir-chooser',
                 '--win-menu',
                 '--win-menu-group', 'Night Launcher',
