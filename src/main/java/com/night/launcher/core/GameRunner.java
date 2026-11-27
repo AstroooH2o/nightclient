@@ -2,6 +2,7 @@ package com.night.launcher.core;
 
 import com.night.launcher.auth.Account;
 import com.night.launcher.perf.JvmPresets;
+import com.google.gson.JsonObject;
 import com.night.launcher.util.Json;
 import com.night.launcher.util.OS;
 

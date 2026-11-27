@@ -1,4 +1,5 @@
 package com.night.launcher.util;
+import java.nio.file.Path;
 
 public final class OS {
     public enum Type {WINDOWS, LINUX, MACOS}

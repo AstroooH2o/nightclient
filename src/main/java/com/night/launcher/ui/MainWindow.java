@@ -23,7 +23,7 @@ import javafx.stage.Stage;
 
 import java.util.function.Consumer;
 
-public class MainWindow implements Ui {
+public class MainWindow implements Ui, com.night.launcher.core.GameDownloader.Status {
     private final LauncherContext ctx;
     private final Stage stage;
 
@@ -54,7 +54,6 @@ public class MainWindow implements Ui {
     public BorderPane build() {
         buildSidebar();
         buildScreens();
-        buildStatusBar();
 
         VBox left = new VBox();
         left.getStyleClass().add("sidebar");
@@ -151,14 +150,14 @@ public class MainWindow implements Ui {
         });
     }
 
-    private void buildStatusBar() {
+    private HBox buildStatusBar() {
         HBox bar = new HBox(12, statusLabel, Components.hSpacer(), progressBar);
         bar.getStyleClass().add("status-bar");
         bar.setPadding(new Insets(8, 14, 8, 14));
         bar.setAlignment(Pos.CENTER_LEFT);
         progressBar.setPrefWidth(220);
         progressBar.setVisible(false);
-        layout.setBottom(bar);
+        return bar;
     }
 
     @Override
@@ -245,7 +244,7 @@ public class MainWindow implements Ui {
                     if (result.account() != null) {
                         ctx.accounts.upsert(result.account());
                         updateAccountLabel();
-                        toast("Benvenuto, " + result.account().name() + "!");
+                        toast("Benvenuto, " + result.account().name + "!");
                         ((Stage) code.getScene().getWindow()).close();
                     } else {
                         status.setText("Errore: " + result.error());

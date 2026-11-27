@@ -12,6 +12,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.DirectoryChooser;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.util.List;
 
 public class SettingsScreen extends VBox {

@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.night.launcher.auth.AccountStore;
+import com.night.launcher.auth.Account;
 import com.night.launcher.auth.MicrosoftAuth;
 import com.night.launcher.core.GameDownloader;
 import com.night.launcher.core.GameRunner;

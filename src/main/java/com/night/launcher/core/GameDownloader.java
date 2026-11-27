@@ -109,7 +109,7 @@ public class GameDownloader {
             }
             Http.download(url, target, null);
             if (sha1 != null && !sha1.isBlank()) {
-                String actual = sha1(target);
+                String actual = GameDownloader.sha1(target);
                 if (!actual.equalsIgnoreCase(sha1))
                     throw new IOException("Checksum errato per " + target.getFileName() + " (" + actual + " != " + sha1 + ")");
             }
