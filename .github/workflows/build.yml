@@ -25,12 +25,17 @@ jobs:
         continue-on-error: true
         run: gradle jpackage -PinstallerType=msi --no-daemon
 
-      - name: Build portable (app-image, fallback)
-        if: steps.msi.outcome == 'failure'
+      - name: Build portable (app-image)
         run: gradle jpackage -PinstallerType=app-image --no-daemon
 
-      - name: Upload installer
+      - name: Upload MSI
         uses: actions/upload-artifact@v4
         with:
           name: NightLauncher-installer
-          path: build/jpackage/*
+          path: build/jpackage/*.msi
+
+      - name: Upload portable
+        uses: actions/upload-artifact@v4
+        with:
+          name: NightLauncher-portable
+          path: build/jpackage/NightLauncher/
