@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'com.night'
-version = '1.0.1'
+version = '1.0.2'
 
 java {
     toolchain {
@@ -47,29 +47,21 @@ tasks.withType(JavaCompile).configureEach {
 
 def isWindows = org.gradle.internal.os.OperatingSystem.current().isWindows()
 def exe = isWindows ? '.exe' : ''
-def jreModules = 'java.base,java.logging,java.xml,java.desktop,java.datatransfer,java.naming,' +
-        'java.management,java.sql,java.net.http,java.security.jgss,java.security.sasl,' +
-        'jdk.crypto.ec,jdk.crypto.cryptoki,jdk.unsupported,jdk.zipfs,jdk.localedata'
 def mainJar = "night-launcher-${project.version}-all.jar"
 
-// Installer nativo con JRE inclusa (jpackage + jlink manuali).
-//   gradle jpackage                              -> .msi su Windows, app-image altrove
-//   gradle jpackage -PinstallerType=exe          -> installer .exe (WiX)
-//   gradle jpackage -PinstallerType=app-image    -> cartella portabile (nessun WiX)
+// Installer nativo via jpackage. Di default bundla il runtime JDK completo
+// (configurazione piu affidabile); con -PslimRuntime crea un JRE ridotto via jlink.
+//   gradle jpackage                            -> .msi su Windows, app-image altrove
+//   gradle jpackage -PinstallerType=exe        -> installer .exe (WiX)
+//   gradle jpackage -PinstallerType=app-image  -> cartella portabile
+//   gradle jpackage -PslimRuntime              -> JRE ridotta (~60 MB in meno)
 tasks.register('jpackage') {
     group = 'distribution'
-    description = 'Genera installer/app-image nativi con JRE inclusa.'
+    description = 'Genera installer/app-image nativi con runtime incluso.'
     dependsOn tasks.shadowJar
     doLast {
         def javaHome = System.getProperty('java.home')
-        def jlink = "$javaHome/bin/jlink$exe"
         def jp = "$javaHome/bin/jpackage$exe"
-
-        delete 'build/runtime-image'
-        exec {
-            commandLine jlink, '--add-modules', jreModules, '--output', 'build/runtime-image',
-                    '--strip-debug', '--no-header-files', '--no-man-pages', '--compress', '2'
-        }
 
         def type = (project.findProperty('installerType') ?: (isWindows ? 'msi' : 'app-image')).toString()
         def common = ['--input', 'build/libs',
@@ -78,8 +70,19 @@ tasks.register('jpackage') {
                       '--name', 'NightLauncher',
                       '--app-version', project.version.toString(),
                       '--vendor', 'Night',
-                      '--icon', 'src/main/deploy/nightlauncher.ico',
-                      '--runtime-image', 'build/runtime-image']
+                      '--icon', 'src/main/deploy/nightlauncher.ico']
+        if (project.hasProperty('slimRuntime')) {
+            def jlink = "$javaHome/bin/jlink$exe"
+            def jreModules = 'java.base,java.logging,java.xml,java.desktop,java.datatransfer,java.naming,' +
+                    'java.management,java.sql,java.net.http,java.security.jgss,java.security.sasl,' +
+                    'jdk.crypto.ec,jdk.crypto.cryptoki,jdk.unsupported,jdk.zipfs,jdk.localedata'
+            delete 'build/runtime-image'
+            exec {
+                commandLine jlink, '--add-modules', jreModules, '--output', 'build/runtime-image',
+                        '--strip-debug', '--no-header-files', '--no-man-pages', '--compress', '2'
+            }
+            common += ['--runtime-image', 'build/runtime-image']
+        }
         delete 'build/jpackage/NightLauncher'
         if (type == 'app-image') {
             exec { commandLine jp, '--type', 'app-image', '--dest', 'build/jpackage', *common }

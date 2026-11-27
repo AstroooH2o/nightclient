@@ -28,14 +28,42 @@ jobs:
       - name: Build portable (app-image)
         run: gradle jpackage -PinstallerType=app-image --no-daemon
 
+      - name: Smoke test launcher
+        id: smoke
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "build/jpackage/NightLauncher/NightLauncher.exe" -PassThru
+          Start-Sleep -Seconds 30
+          if ($p.HasExited) {
+            Write-Host "Launcher uscito subito. ExitCode: $($p.ExitCode)"
+            exit 1
+          }
+          Stop-Process -Id $p.Id -Force
+          Write-Host "Launcher avviato correttamente"
+
+      - name: Add debug script
+        shell: pwsh
+        run: |
+          @"
+          @echo off
+          cd /d %~dp0
+          echo === NightLauncher debug ===
+          runtime\bin\java.exe -cp "app\*" com.night.launcher.Bootstrap
+          echo === exit code: %ERRORLEVEL% ===
+          pause
+          "@ | Out-File -FilePath build/jpackage/NightLauncher/debug.bat -Encoding ascii
+
       - name: Upload MSI
         uses: actions/upload-artifact@v4
         with:
           name: NightLauncher-installer
           path: build/jpackage/*.msi
+          if-no-files-found: warn
 
       - name: Upload portable
         uses: actions/upload-artifact@v4
         with:
           name: NightLauncher-portable
           path: build/jpackage/NightLauncher/
+          if-no-files-found: error
