@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "nighthud",
+  "version": "1.0.0",
+  "name": "Night HUD",
+  "description": "HUD minimalista stile Lunar: FPS, coordinate, direzione, RAM. Configurabile da config/nighthud.json.",
+  "authors": ["Night Launcher"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.night.hud.NightHud"]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "fabric-api": "*",
+    "minecraft": ">=1.20"
+  }
+}

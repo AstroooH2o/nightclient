@@ -1,0 +1,48 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+}
+
+group = 'com.night'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+def osName = org.gradle.internal.os.OperatingSystem.current().nativePrefix
+def fxClassifier = osName == 'windows' ? 'win' : (osName == 'osx' ? 'mac' : 'linux')
+def fxModules = ['javafx-base', 'javafx-graphics', 'javafx-controls']
+
+dependencies {
+    fxModules.each { m ->
+        implementation "org.openjfx:$m:21.0.4:$fxClassifier"
+        implementation "org.openjfx:$m:21.0.4"
+    }
+    implementation 'com.google.code.gson:gson:2.11.0'
+}
+
+application {
+    mainClass = 'com.night.launcher.Bootstrap'
+}
+
+shadowJar {
+    archiveBaseName = 'NightLauncher'
+    archiveClassifier = ''
+    archiveVersion = ''
+    mergeServiceFiles()
+    manifest {
+        attributes 'Main-Class': 'com.night.launcher.Bootstrap'
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
