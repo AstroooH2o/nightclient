@@ -14,6 +14,7 @@ Minecraft launcher completo, scritto in **Java 17 + JavaFX**, build **Gradle**. 
 - ✅ **Boost FPS**: preset JVM G1GC (stile Lunar/AIKAR) attivabile da Impostazioni + raccomandazioni Sodium/Lithium installabili con un click
 - ✅ **HUD mod inclusa** (`extras/hud-mod`): mod Fabric con FPS, coordinate, bioma, RAM e ping in overlay, stile Lunar
 - ✅ Console di gioco integrata con log in tempo reale
+- ✅ **Installer Windows** (.msi/.exe con JRE inclusa e scorciatoie) generabile con un comando (`gradle jpackage`)
 
 ## Requisiti
 
@@ -50,6 +51,33 @@ java -jar build/libs/NightLauncher.jar
 ```bash
 gradle run
 ```
+
+### Installer Windows (.msi / .exe) — doppio click e si installa 🔥
+
+Il progetto genera un **installer nativo con JRE inclusa**: chi lo installa non ha bisogno di Java né di nulla altro. Con scorciatoie automatiche nel menu Start e sul desktop.
+
+Requisiti *sul PC dove compili* (una volta sola):
+
+1. **JDK 17+** (es. [Temurin](https://adoptium.net)) e **Gradle 8+**
+2. **[WiX Toolset 3.x](https://wixtoolset.org/)** (solo per .msi/.exe; lo aggiungi al PATH durante l'installazione)
+
+Poi:
+
+```bash
+gradle jpackage
+# → build/jpackage/NightLauncher-1.0.0.msi
+```
+
+Doppio click sul .msi → Night Launcher installato e avviabile sempre, come un programma qualsiasi.
+
+Alternative:
+
+```bash
+gradle jpackage -PinstallerType=exe         # installer .exe (richiede WiX)
+gradle jpackage -PinstallerType=app-image   # cartella portabile con NightLauncher.exe (nessun WiX)
+```
+
+> Su macOS/Linux lo stesso comando genera .dmg/.pkg e .deb/.rpm con icona e JRE inclusa.
 
 ### Build della HUD mod
 

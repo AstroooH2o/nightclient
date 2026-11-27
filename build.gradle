@@ -2,6 +2,7 @@ plugins {
     id 'java'
     id 'application'
     id 'com.github.johnrengelman.shadow' version '8.1.1'
+    id 'org.beryx.runtime' version '1.13.1'
 }
 
 group = 'com.night'
@@ -45,4 +46,28 @@ shadowJar {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+// Installer nativo con JRE inclusa (jpackage).
+// Su Windows per .msi/.exe serve WiX Toolset 3.x nel PATH:
+//   gradle jpackage                        -> NightLauncher-1.0.0.msi
+//   gradle jpackage -PinstallerType=exe    -> NightLauncher-1.0.0.exe
+//   gradle jpackage -PinstallerType=app-image -> cartella portabile (nessun WiX)
+runtime {
+    options = ['--strip-debug', '--no-header-files', '--no-man-pages', '--compress', '2']
+    jpackage {
+        installerName = 'NightLauncher'
+        installerType = project.findProperty('installerType') ?: 'msi'
+        icon = 'src/main/deploy/nightlauncher.ico'
+        installerOptions = [
+                '--description', 'Minecraft launcher dark, minimal e veloce',
+                '--vendor', 'Night',
+                '--app-version', project.version.toString(),
+                '--win-dir-chooser',
+                '--win-menu',
+                '--win-menu-group', 'Night Launcher',
+                '--win-shortcut',
+                '--win-per-user-install'
+        ]
+    }
 }
