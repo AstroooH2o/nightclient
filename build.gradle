@@ -2,7 +2,6 @@ plugins {
     id 'java'
     id 'application'
     id 'com.github.johnrengelman.shadow' version '8.1.1'
-    id 'org.beryx.runtime' version '1.13.1'
 }
 
 group = 'com.night'
@@ -46,27 +45,49 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-// Installer nativo con JRE inclusa (jpackage).
-// Su Windows per .msi/.exe serve WiX Toolset 3.x nel PATH:
-//   gradle jpackage                        -> NightLauncher-1.0.0.msi
-//   gradle jpackage -PinstallerType=exe    -> NightLauncher-1.0.0.exe
-//   gradle jpackage -PinstallerType=app-image -> cartella portabile (nessun WiX)
-runtime {
-    options = ['--strip-debug', '--no-header-files', '--no-man-pages', '--compress', '2']
-    jpackage {
-        installerName = 'NightLauncher'
-        installerType = project.findProperty('installerType') ?: 'msi'
-        imageOptions = ['--icon', 'src/main/deploy/nightlauncher.ico']
-        installerOptions = [
-                '--description', 'Minecraft launcher dark, minimal e veloce',
-                '--vendor', 'Night',
-                '--app-version', project.version.toString(),
-                '--icon', 'src/main/deploy/nightlauncher.ico',
-                '--win-dir-chooser',
-                '--win-menu',
-                '--win-menu-group', 'Night Launcher',
-                '--win-shortcut',
-                '--win-per-user-install'
-        ]
+def isWindows = org.gradle.internal.os.OperatingSystem.current().isWindows()
+def exe = isWindows ? '.exe' : ''
+def jreModules = 'java.base,java.logging,java.xml,java.desktop,java.datatransfer,java.naming,' +
+        'java.management,java.sql,java.net.http,java.security.jgss,java.security.sasl,' +
+        'jdk.crypto.ec,jdk.crypto.cryptoki,jdk.unsupported,jdk.zipfs,jdk.localedata'
+def mainJar = "night-launcher-${project.version}-all.jar"
+
+// Installer nativo con JRE inclusa (jpackage + jlink manuali).
+//   gradle jpackage                              -> .msi su Windows, app-image altrove
+//   gradle jpackage -PinstallerType=exe          -> installer .exe (WiX)
+//   gradle jpackage -PinstallerType=app-image    -> cartella portabile (nessun WiX)
+tasks.register('jpackage') {
+    group = 'distribution'
+    description = 'Genera installer/app-image nativi con JRE inclusa.'
+    dependsOn tasks.shadowJar
+    doLast {
+        def javaHome = System.getProperty('java.home')
+        def jlink = "$javaHome/bin/jlink$exe"
+        def jp = "$javaHome/bin/jpackage$exe"
+
+        delete 'build/runtime-image'
+        exec {
+            commandLine jlink, '--add-modules', jreModules, '--output', 'build/runtime-image',
+                    '--strip-debug', '--no-header-files', '--no-man-pages', '--compress', '2'
+        }
+
+        def type = (project.findProperty('installerType') ?: (isWindows ? 'msi' : 'app-image')).toString()
+        def common = ['--input', 'build/libs',
+                      '--main-jar', mainJar,
+                      '--main-class', 'com.night.launcher.Bootstrap',
+                      '--name', 'NightLauncher',
+                      '--app-version', project.version.toString(),
+                      '--vendor', 'Night',
+                      '--icon', 'src/main/deploy/nightlauncher.ico',
+                      '--runtime-image', 'build/runtime-image']
+        delete 'build/jpackage/NightLauncher'
+        if (type == 'app-image') {
+            exec { commandLine jp, '--type', 'app-image', '--dest', 'build/jpackage', *common }
+        } else {
+            exec { commandLine jp, '--type', type, '--dest', 'build/jpackage', *common,
+                    '--description', 'Minecraft launcher dark, minimal e veloce',
+                    '--win-dir-chooser', '--win-menu', '--win-menu-group', 'Night Launcher',
+                    '--win-shortcut', '--win-per-user-install' }
+        }
     }
 }

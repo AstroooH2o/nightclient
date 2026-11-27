@@ -14,7 +14,7 @@ Minecraft launcher completo, scritto in **Java 17 + JavaFX**, build **Gradle**. 
 - ✅ **Boost FPS**: preset JVM G1GC (stile Lunar/AIKAR) attivabile da Impostazioni + raccomandazioni Sodium/Lithium installabili con un click
 - ✅ **HUD mod inclusa** (`extras/hud-mod`): mod Fabric con FPS, coordinate, bioma, RAM e ping in overlay, stile Lunar
 - ✅ Console di gioco integrata con log in tempo reale
-- ✅ **Installer Windows** (.msi/.exe con JRE inclusa e scorciatoie) generabile con un comando (`gradle jpackage`)
+- ✅ **Installer Windows** (.msi/.exe con JRE inclusa e scorciatoie) generabile con un comando — oppure scaricabile già pronto da GitHub Actions
 
 ## Requisiti
 
@@ -66,6 +66,7 @@ Poi:
 ```bash
 gradle jpackage
 # → build/jpackage/NightLauncher-1.0.0.msi
+# (equivalente a: gradle jpackage -PinstallerType=msi)
 ```
 
 Doppio click sul .msi → Night Launcher installato e avviabile sempre, come un programma qualsiasi.

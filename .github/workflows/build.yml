@@ -23,7 +23,7 @@ jobs:
       - name: Build installer (.msi)
         id: msi
         continue-on-error: true
-        run: gradle jpackage --no-daemon
+        run: gradle jpackage -PinstallerType=msi --no-daemon
 
       - name: Build portable (app-image, fallback)
         if: steps.msi.outcome == 'failure'
