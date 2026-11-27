@@ -43,19 +43,21 @@ jobs:
           Write-Host "Launcher avviato correttamente"
 
       - name: Add debug script
-        shell: cmd
+        shell: pwsh
         run: |
-          (
+          $content = @'
+          @echo off
+          cd /d %~dp0
           echo === VARIABILI JAVA/JDK ===
           set | findstr /i "JAVA JDK"
           echo.
-          echo === TEST: JVM INCLUSA + JAR (senza passare dal launcher exe) ===
-          cd /d %~dp0
+          echo === TEST: JVM INCLUSA + JAR (senza launcher exe) ===
           runtime\bin\java.exe -cp "app\*" com.night.launcher.Bootstrap
           echo.
           echo === exit code: %ERRORLEVEL% ===
           pause
-          ) > debug.bat
+          '@
+          Set-Content -Path build/jpackage/NightLauncher/debug.bat -Value $content -Encoding ASCII
 
       - name: Upload MSI
         uses: actions/upload-artifact@v4
