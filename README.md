@@ -39,8 +39,8 @@ Minecraft launcher completo, scritto in **Java 17 + JavaFX**, build **Gradle**. 
 
 ```bash
 gradle shadowJar           # oppure ./gradlew shadowJar se usi il wrapper
-# → build/libs/NightLauncher.jar
-java -jar build/libs/NightLauncher.jar
+# → build/libs/night-launcher-1.0.0-all.jar
+java -jar build/libs/night-launcher-1.0.0-all.jar
 ```
 
 > Nota: nel pacchetto non c'è il wrapper pre-generato; IntelliJ usa il suo Gradle automaticamente.
